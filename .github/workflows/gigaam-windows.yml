@@ -1,0 +1,17 @@
+name: "GigaAM Windows build"
+
+# Unsigned Windows x64 installer for the gigaam-chunk-25s branch.
+on:
+  push:
+    branches: [gigaam-chunk-25s]
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "windows-latest"
+      target: "x86_64-pc-windows-msvc"
+      asset-prefix: "handy-gigaam"
+      upload-artifacts: true
