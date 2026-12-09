@@ -151,9 +151,24 @@ fn process_token(token: &str, label: &str) -> String {
     token
 }
 
+/// True when the text is written in Russian letters: the punctuation model knows only Russian.
+/// Latin text (English, Uzbek) and Cyrillic with other letters (Kazakh, Kyrgyz) stay as they are.
+pub fn is_russian(text: &str) -> bool {
+    let (mut russian, mut latin) = (0usize, 0usize);
+    for c in text.chars().flat_map(char::to_lowercase) {
+        match c {
+            'а'..='я' | 'ё' => russian += 1,
+            'a'..='z' => latin += 1,
+            c if ('\u{0400}'..='\u{04FF}').contains(&c) => return false,
+            _ => {}
+        }
+    }
+    russian > latin
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{process_token, Punctuator};
+    use super::{is_russian, process_token, Punctuator};
     use transcribe_rs::{
         onnx::{gigaam::GigaAMModel, Quantization},
         SpeechModel, TranscribeOptions,
@@ -163,6 +178,15 @@ mod tests {
     fn restores_case_and_punctuation() {
         assert_eq!(process_token("привет", "UPPER_COMMA"), "Привет,");
         assert_eq!(process_token("мир", "LOWER_QUESTION"), "мир?");
+    }
+
+    #[test]
+    fn punctuates_only_russian() {
+        assert!(is_russian("привет как дела"));
+        assert!(is_russian("Открой файл README"));
+        assert!(!is_russian("hello how are you"));
+        assert!(!is_russian("сәлеметсіз бе"));
+        assert!(!is_russian(""));
     }
 
     #[test]

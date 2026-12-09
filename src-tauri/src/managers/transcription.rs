@@ -1,7 +1,7 @@
 use crate::audio_toolkit::{apply_custom_words, filter_transcription_output};
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::model::{EngineType, ModelManager};
-use crate::punctuation::Punctuator;
+use crate::punctuation::{is_russian, Punctuator};
 use crate::settings::{
     get_settings, ModelUnloadTimeout, OrtAcceleratorSetting, WhisperAcceleratorSetting,
 };
@@ -605,7 +605,14 @@ impl TranscriptionManager {
                                 .map_err(|e| {
                                     anyhow::anyhow!("GigaAM transcription failed: {}", e)
                                 })?;
-                            result.text = punctuator.restore(&result.text)?;
+                            // The punctuation model knows only Russian. A punctuation error keeps
+                            // the recognized text instead of failing the whole transcription.
+                            if is_russian(&result.text) {
+                                match punctuator.restore(&result.text) {
+                                    Ok(text) => result.text = text,
+                                    Err(e) => warn!("Punctuation skipped: {}", e),
+                                }
+                            }
                             Ok(result)
                         }
                         LoadedEngine::Canary(canary_engine) => {
