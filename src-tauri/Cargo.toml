@@ -69,6 +69,8 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 tar = "0.4.44"
 flate2 = "1.0"
 sha2 = "0.10"
+ort = "2.0.0-rc.12"
+tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
 transcribe-rs = { version = "0.3.8", features = ["whisper-cpp", "onnx"] }
 handy-keys = "0.2.4"
 ferrous-opencc = "0.2.3"

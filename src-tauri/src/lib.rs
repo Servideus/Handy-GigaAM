@@ -12,6 +12,7 @@ mod llm_client;
 mod managers;
 mod overlay;
 pub mod portable;
+mod punctuation;
 mod settings;
 mod shortcut;
 mod signal_handle;

@@ -1,6 +1,7 @@
 use crate::audio_toolkit::{apply_custom_words, filter_transcription_output};
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::model::{EngineType, ModelManager};
+use crate::punctuation::Punctuator;
 use crate::settings::{
     get_settings, ModelUnloadTimeout, OrtAcceleratorSetting, WhisperAcceleratorSetting,
 };
@@ -42,7 +43,7 @@ enum LoadedEngine {
     Moonshine(MoonshineModel),
     MoonshineStreaming(StreamingModel),
     SenseVoice(SenseVoiceModel),
-    GigaAM(GigaAMModel),
+    GigaAM(GigaAMModel, Punctuator),
     Canary(CanaryModel),
     Cohere(CohereModel),
 }
@@ -354,12 +355,17 @@ impl TranscriptionManager {
                 LoadedEngine::SenseVoice(engine)
             }
             EngineType::GigaAM => {
-                let engine = GigaAMModel::load(&model_path, &Quantization::Int8).map_err(|e| {
+                let engine = GigaAMModel::load(&model_path, &Quantization::FP16).map_err(|e| {
                     let error_msg = format!("Failed to load gigaam model {}: {}", model_id, e);
                     emit_loading_failed(&error_msg);
                     anyhow::anyhow!(error_msg)
                 })?;
-                LoadedEngine::GigaAM(engine)
+                let punctuator = Punctuator::load(&model_path).map_err(|e| {
+                    let error_msg = format!("Failed to load GigaAM punctuation model: {}", e);
+                    emit_loading_failed(&error_msg);
+                    anyhow::anyhow!(error_msg)
+                })?;
+                LoadedEngine::GigaAM(engine, punctuator)
             }
             EngineType::Canary => {
                 let engine = CanaryModel::load(&model_path, &Quantization::Int8).map_err(|e| {
@@ -593,9 +599,15 @@ impl TranscriptionManager {
                                     anyhow::anyhow!("SenseVoice transcription failed: {}", e)
                                 })
                         }
-                        LoadedEngine::GigaAM(gigaam_engine) => gigaam_engine
-                            .transcribe(&audio, &TranscribeOptions::default())
-                            .map_err(|e| anyhow::anyhow!("GigaAM transcription failed: {}", e)),
+                        LoadedEngine::GigaAM(gigaam_engine, punctuator) => {
+                            let mut result = gigaam_engine
+                                .transcribe(&audio, &TranscribeOptions::default())
+                                .map_err(|e| {
+                                    anyhow::anyhow!("GigaAM transcription failed: {}", e)
+                                })?;
+                            result.text = punctuator.restore(&result.text)?;
+                            Ok(result)
+                        }
                         LoadedEngine::Canary(canary_engine) => {
                             let lang = if validated_language == "auto" {
                                 None

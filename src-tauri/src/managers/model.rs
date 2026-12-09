@@ -474,28 +474,39 @@ impl ModelManager {
             },
         );
 
-        // GigaAM v3 supported languages
-        let gigaam_languages: Vec<String> = vec!["ru"].into_iter().map(String::from).collect();
+        // GigaAM Multilingual languages with officially benchmarked ASR quality.
+        let gigaam_languages: Vec<String> = vec!["ru", "en", "kk", "ky", "uz"]
+            .into_iter()
+            .map(String::from)
+            .collect();
 
         available_models.insert(
             "gigaam-v3-e2e-ctc".to_string(),
             ModelInfo {
                 id: "gigaam-v3-e2e-ctc".to_string(),
-                name: "GigaAM v3 e2e_ctc".to_string(),
-                description: "Russian GigaAM v3 E2E CTC model with punctuation.".to_string(),
-                filename: "gigaam-v3-e2e-ctc".to_string(),
-                url: None,
-                sha256: None,
-                size_mb: 845,
+                name: "GigaAM Multilingual Large".to_string(),
+                description:
+                    "Sber's highest-quality 600M multilingual CTC model with local Russian punctuation."
+                        .to_string(),
+                filename: "gigaam-multilingual-large-ctc".to_string(),
+                url: Some(
+                    "https://github.com/Servideus/Handy-GigaAM/releases/download/model-gigaam-multilingual-large-ctc/gigaam-multilingual-large-ctc-fp16.tar.gz"
+                        .to_string(),
+                ),
+                sha256: Some(
+                    "4f327d6f76a963fa8337550a41bb503d3e8fede120aab0034e4177b99a00472a"
+                        .to_string(),
+                ),
+                size_mb: 1052,
                 is_downloaded: false,
                 is_downloading: false,
                 partial_size: 0,
                 is_directory: true,
                 engine_type: EngineType::GigaAM,
-                accuracy_score: 0.85,
-                speed_score: 0.75,
+                accuracy_score: 0.98,
+                speed_score: 0.55,
                 supports_translation: false,
-                is_recommended: false,
+                is_recommended: true,
                 supported_languages: gigaam_languages,
                 supports_language_selection: false,
                 is_custom: false,

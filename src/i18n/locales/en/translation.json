@@ -78,8 +78,8 @@
         "description": "Very fast. Chinese, English, Japanese, Korean, Cantonese."
       },
       "gigaam-v3-e2e-ctc": {
-        "name": "GigaAM v3 e2e_ctc",
-        "description": "Russian GigaAM v3 E2E CTC model with punctuation."
+        "name": "GigaAM Multilingual Large",
+        "description": "Sber's highest-quality 600M multilingual CTC model with local Russian punctuation."
       },
       "whisper-large-v3-russian": {
         "name": "Whisper Large V3 Russian",

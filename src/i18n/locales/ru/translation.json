@@ -78,8 +78,8 @@
         "description": "Очень быстрая. Китайский, английский, японский, корейский, кантонский."
       },
       "gigaam-v3-e2e-ctc": {
-        "name": "GigaAM v3 e2e_ctc",
-        "description": "Русская модель GigaAM v3 E2E CTC с пунктуацией."
+        "name": "GigaAM Multilingual Large",
+        "description": "Самая точная мультиязычная CTC-модель Сбера на 600 млн параметров с локальной пунктуацией для русского языка."
       },
       "whisper-large-v3-russian": {
         "name": "Whisper Large V3 Russian",
